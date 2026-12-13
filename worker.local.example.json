@@ -1,0 +1,22 @@
+{
+  "connections": {
+    "local": {
+      "base_url": "http://127.0.0.1:8000/v1"
+    },
+    "simulator": {
+      "base_url": "http://127.0.0.1:8001/v1"
+    }
+  },
+  "tau": {
+    "source_dir": "vendor/tau-bench"
+  },
+  "coding": {},
+  "web": {
+    "reset": [
+      "/opt/web/reset-web.sh"
+    ],
+    "snapshot": [
+      "/opt/web/snapshot-web.sh"
+    ]
+  }
+}

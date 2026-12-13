@@ -1,0 +1,30 @@
+# Private inputs and execution state
+/manifests/*
+!/manifests/README.md
+!/manifests/checksums.json
+/vendor/
+/data/
+/outputs/
+/runs/
+/out/
+/local-panels/
+/logs/
+/weights/
+worker.json
+.env
+.env.*
+*.key
+*.pem
+*.tar.gz
+*.zip
+*.jsonl
+*.safetensors
+*.bin
+*.log
+
+# Local development
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
