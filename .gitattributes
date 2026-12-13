@@ -2,3 +2,5 @@
 *.csv -text
 *.html -text
 trajectory_pipeline/** -text
+
+*.jsonl.gz binary

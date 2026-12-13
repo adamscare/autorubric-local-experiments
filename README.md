@@ -1,6 +1,17 @@
 # AutoRubric local experiments
 
-A paired comparison of five different support models with five runs of one model across 1,477 tasks. This repository includes the collector, prompts, local experiment plan, run ledger, aggregate reports and offline analysis. The six local execution models produced **14,770 verified trajectories**. External model requests were disabled.
+A paired comparison of five different support models with five runs of one model across 1,477 tasks. This repository includes the collector, prompts, local experiment plan, run ledger, step-by-step trajectories, reports and offline analysis. The six local execution models produced **14,770 verified trajectories**. External model requests were disabled.
+
+## Download the trajectories
+
+**[All 14,770 execution JSONs, 92 MiB](https://github.com/adamscare/autorubric-local-experiments/releases/download/trajectories-v1/autorubric-local-14770-public.tar.gz)** · [Browse an actual failure](trajectories/examples/tau-0000-llama4_scout-1.json) · [Data guide and download checksums](trajectories/README.md)
+
+The [run index](trajectories/index.csv) covers 321,148 model turns and 200,209 paired tool or environment actions. Each record includes the assistant text, accepted action arguments and corresponding observations, including feedback on rejected actions. The three domain files are also included in a normal Git clone. Sensitive values are masked where detected.
+
+```sh
+python3 -B src/trajectories.py show tau-0000-llama4_scout-1 --turn 11
+python3 -B src/trajectories.py verify
+```
 
 [Task-level results](results/comparison/cases.csv) · [Model coverage](results/detail/local_models.csv) · [τ-bench comparison](results/detail/tau-comparison.csv) · [Collection guide in Chinese](trajectory_pipeline/README.md)
 
@@ -74,5 +85,5 @@ done
 - The supplied [original plan](trajectory_pipeline/experiment.json) and collection guide describe a larger schedule that includes Gemini. The historical job IDs and study hashes retain that plan. Only local jobs ran, and the export used a local projection. **Pass `--plan experiment.local.json` on every new plan, run and merge command.** This gives a new study hash with the same local assignments and seeds. Keep the two studies separate.
 - The original collector caps patches at 8 MiB. Two Scout runs used supplemental capture up to 64 MiB. Applying the original cap reduces the five-model total from 1,307 to 1,305 and leaves the paired total unchanged. See [patch exceptions](results/detail/patch-exceptions.csv).
 - The [environment ledger](results/detail/environment-variants.csv) flags reconstructed map services for 128 WebArena tasks and other changes to site availability and browser execution. The map used a 2023 road network with newer cartographic overlays. Historical infrastructure and retry behavior can affect replication.
-- The release excludes raw prompts from benchmark instances, private transcripts, benchmark databases, full patches, checkpoints, site snapshots, worker configurations and deployment scripts. Archive names, relative paths and hashes in the reports identify offline source artifacts. These files are not downloadable here. Verification covers the public records and their internal consistency. Independent replay requires the underlying data and environments.
-- [PROMPTS.md](PROMPTS.md) and the collection code are retained from the supplied AutoRubric package. No project-wide license was specified. The two new utilities in `src/` carry their own [Apache 2.0 license](src/LICENSE). Refer to the upstream terms for each benchmark and model. The report font license is included in [FONT-LICENSE.txt](results/FONT-LICENSE.txt).
+- The [public trajectory export](trajectories/README.md) includes all recorded turns and captured artifacts with targeted masking. The unmasked source snapshot, underlying benchmark databases, model weights, site snapshots, private worker configurations and deployment logs remain outside this repository. Original archive paths and hashes in the historical reports refer to that private snapshot. Independent replay requires the underlying data and environments.
+- [PROMPTS.md](PROMPTS.md) and the collection code are retained from the supplied AutoRubric package. No project-wide license was specified. The utilities in `src/` carry their own [Apache 2.0 license](src/LICENSE). Refer to the upstream terms for each benchmark and model. The report font license is included in [FONT-LICENSE.txt](results/FONT-LICENSE.txt).

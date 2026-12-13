@@ -1,0 +1,63 @@
+{
+  "source_archive_sha256": "94d0126d9ecac514a32e4f0b4402ef379dbe59c8f775549d7b92d1ec123da2d1",
+  "domains": {
+    "tau": {
+      "episodes": 1650,
+      "turns": 23705,
+      "steps": 49060,
+      "tools": 11546,
+      "invalid": 799,
+      "masked": 1607
+    },
+    "coding": {
+      "episodes": 5000,
+      "turns": 183975,
+      "steps": 372950,
+      "tools": 97653,
+      "invalid": 86322,
+      "masked": 1621
+    },
+    "web": {
+      "episodes": 8120,
+      "turns": 113468,
+      "steps": 235056,
+      "tools": 91010,
+      "invalid": 22458,
+      "masked": 1827
+    }
+  },
+  "mask_counts": {
+    "tau": {
+      "personal": 14876,
+      "email": 4370,
+      "card_end": 2976,
+      "dob": 105,
+      "auth": 83,
+      "postal_address": 1033
+    },
+    "coding": {
+      "secret": 3486,
+      "email": 10778,
+      "auth": 443,
+      "card": 2879,
+      "url_auth": 161,
+      "ip": 546,
+      "path": 2709,
+      "url_key": 1,
+      "embedded_email": 14
+    },
+    "web": {
+      "email": 10112,
+      "phone_plain": 9828,
+      "phone": 469,
+      "card": 202,
+      "postal_address": 7681,
+      "path": 645,
+      "auth": 98,
+      "credentials": 10,
+      "ip": 26,
+      "secret": 2,
+      "url_key": 8
+    }
+  }
+}
