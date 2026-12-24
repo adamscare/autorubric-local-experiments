@@ -1,8 +1,19 @@
 # AutoRubric local experiments
 
-A paired comparison of five different support models with five runs of one model across 1,477 tasks. This repository includes the collector, prompts, local experiment plan, run ledger, step-by-step trajectories, reports and offline analysis. The six local execution models produced **14,770 verified trajectories**. External model requests were disabled.
+A paired comparison of five different support models with five runs of one model across 1,477 tasks. This repository includes the collector, prompts, local experiment plan, run ledger, step-by-step trajectories, reports and offline analysis. The six local execution models produced **14,770 verified trajectories**. External model requests were disabled for this local comparison.
 
-## Download the trajectories
+## Gemini 3.1 Flash-Lite holdout
+
+**[Download 1,451 masked Gemini trajectories](https://github.com/adamscare/autorubric-local-experiments/releases/download/gemini-v1/autorubric-gemini-1451-public.tar.gz)** · [Data guide](trajectories/gemini/README.md) · [Run index](trajectories/gemini/index.csv) · [26 missing IDs](trajectories/gemini/missing.csv)
+
+A separate API run covered the same 1,477 tasks. The release includes 499 SWE-bench Verified, 165 τ-bench and 787 WebArena trajectories, with 26,411 model turns and 18,570 tool pairs. One record was recovered by replaying saved responses offline. The original local comparisons below are unchanged.
+
+```sh
+python3 -B src/trajectories.py --gemini verify
+python3 -B src/trajectories.py --gemini show web-0002-gemini-1 --turn 2
+```
+
+## Download the local trajectories
 
 **[All 14,770 execution JSONs, 92 MiB](https://github.com/adamscare/autorubric-local-experiments/releases/download/trajectories-v1/autorubric-local-14770-public.tar.gz)** · [Browse an actual failure](trajectories/examples/tau-0000-llama4_scout-1.json) · [Data guide and download checksums](trajectories/README.md)
 
@@ -54,7 +65,7 @@ Reference tool execution raised errors on 19 tasks. Excluding them gave 112/146 
 | llama4_scout | Llama-4-Scout-17B-16E-Instruct | Support | 1 |
 | q38_27b | Qwen3.8-27B | Held-out query | 1 |
 
-The two panels share the first Qwen3.5-35B-A3B attempt and the held-out query. Each task therefore needs nine distinct support runs and one query. Qwen3.5-9B simulates the customer for τ-bench. Gemini 3.1 Flash-Lite and Qwen4-Max were [deferred](results/detail/deferred.json).
+The two panels share the first Qwen3.5-35B-A3B attempt and the held-out query. Each task therefore needs nine distinct support runs and one query. Qwen3.5-9B simulates the customer for τ-bench. Gemini 3.1 Flash-Lite and Qwen4-Max were [deferred in the local run](results/detail/deferred.json). The later [Gemini holdout](trajectories/gemini/README.md) has a separate index.
 
 ## Collect new trajectories
 
@@ -82,7 +93,7 @@ done
 
 ### Provenance and limits
 
-- The supplied [original plan](trajectory_pipeline/experiment.json) and collection guide describe a larger schedule that includes Gemini. The historical job IDs and study hashes retain that plan. Only local jobs ran, and the export used a local projection. **Pass `--plan experiment.local.json` on every new plan, run and merge command.** This gives a new study hash with the same local assignments and seeds. Keep the two studies separate.
+- The supplied [original plan](trajectory_pipeline/experiment.json) and collection guide describe a larger schedule that includes Gemini. The historical job IDs and study hashes retain that plan. The original comparison ran only local jobs and its export used a local projection. **Pass `--plan experiment.local.json` on every new plan, run and merge command.** This gives a new study hash with the same local assignments and seeds. Keep the two studies separate.
 - The original collector caps patches at 8 MiB. Two Scout runs used supplemental capture up to 64 MiB. Applying the original cap reduces the five-model total from 1,307 to 1,305 and leaves the paired total unchanged. See [patch exceptions](results/detail/patch-exceptions.csv).
 - The [environment ledger](results/detail/environment-variants.csv) flags reconstructed map services for 128 WebArena tasks and other changes to site availability and browser execution. The map used a 2023 road network with newer cartographic overlays. Historical infrastructure and retry behavior can affect replication.
 - The [public trajectory export](trajectories/README.md) includes all recorded turns and captured artifacts with targeted masking. The unmasked source snapshot, underlying benchmark databases, model weights, site snapshots, private worker configurations and deployment logs remain outside this repository. Original archive paths and hashes in the historical reports refer to that private snapshot. Independent replay requires the underlying data and environments.

@@ -1,0 +1,79 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "role": "query",
+  "planned": 1477,
+  "published": 1451,
+  "missing": 26,
+  "direct": 1450,
+  "offline_replay": [
+    "coding-0420-gemini-1"
+  ],
+  "domains": {
+    "tau": {
+      "episodes": 165,
+      "turns": 2094,
+      "steps": 4353,
+      "tools": 1108,
+      "invalid": 105,
+      "masked": 163
+    },
+    "coding": {
+      "episodes": 499,
+      "turns": 17574,
+      "steps": 35647,
+      "tools": 10981,
+      "invalid": 6593,
+      "masked": 237
+    },
+    "web": {
+      "episodes": 787,
+      "turns": 6743,
+      "steps": 14273,
+      "tools": 6481,
+      "invalid": 262,
+      "masked": 174
+    }
+  },
+  "statuses": {
+    "tau": {
+      "finished": 162,
+      "step_limit": 3
+    },
+    "coding": {
+      "step_limit": 326,
+      "finished": 173
+    },
+    "web": {
+      "finished": 771,
+      "step_limit": 16
+    }
+  },
+  "mask_counts": {
+    "tau": {
+      "personal": 1379,
+      "email": 384,
+      "card_end": 201,
+      "dob": 5,
+      "auth": 2,
+      "postal_address": 71
+    },
+    "coding": {
+      "email": 405,
+      "path": 241,
+      "auth": 158,
+      "secret": 644,
+      "ip": 46,
+      "git_binary": 339,
+      "card": 127
+    },
+    "web": {
+      "auth": 2,
+      "postal_address": 529,
+      "email": 649,
+      "phone_plain": 652,
+      "card": 15,
+      "phone": 8,
+      "path": 65
+    }
+  }
+}

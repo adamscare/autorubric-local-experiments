@@ -31,9 +31,9 @@ def _table(path: Path) -> dict[str, dict]:
     return result
 
 
-def _read(domain: str) -> Iterator[tuple[int, bytes]]:
+def _read(domain: str, data: Path) -> Iterator[tuple[int, bytes]]:
     _require(domain in DOMAINS, domain)
-    with gzip.open(DATA / f"{domain}.jsonl.gz", "rb") as f:
+    with gzip.open(data / f"{domain}.jsonl.gz", "rb") as f:
         yield from enumerate(f, 1)
 
 
@@ -92,25 +92,79 @@ def _check_record(record: dict, row: dict, job: dict) -> None:
     _require(record["invalid_actions"] == invalid == int(row["invalid_actions"]), key)
 
 
-def _verify(rows: dict, jobs: dict) -> None:
-    manifest = json.loads((DATA / "summary.json").read_bytes())
-    origin = json.loads((ROOT / "results/comparison/source.json").read_bytes())
-    _require(manifest["source_archive_sha256"] == origin["sha256"], "source archive")
+def _check_gemini(rows: dict, jobs: dict, manifest: dict, missing: dict) -> None:
+    """Check the holdout against the original task IDs, study hashes and seeds."""
+    base = _table(ROOT / "results/detail/local_jobs.csv")
+    model = "gemini-3.1-flash-lite"
+    expected = {}
+    for job in base.values():
+        if job["role"] == "query":
+            key = job["id"].replace("-q38_27b-", "-gemini-")
+            expected[key] = dict(job, id=key, alias="gemini", model=model)
+    _require(jobs == expected and len(jobs) == 1477, "Gemini plan")
     _require(
-        rows.keys() == jobs.keys() and len(rows) == origin["verified"], "job coverage"
+        rows.keys().isdisjoint(missing)
+        and rows.keys() | missing.keys() == jobs.keys()
+        and len(rows) == manifest["published"]
+        and len(missing) == manifest["missing"]
+        and manifest["planned"] == len(jobs)
+        and manifest["role"] == "query"
+        and manifest["model"] == model,
+        "Gemini job coverage",
     )
-    checks = (DATA / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
-    expected = {line[66:]: line[:64] for line in checks}
+    for key, row in missing.items():
+        turns = [int(n) for n in row["blocked_turns"].split("|")]
+        _require(
+            row["task_id"] == jobs[key]["task_id"]
+            and row["domain"] == key.split("-")[0]
+            and row["reason"] == "blocked_response"
+            and 0 < len(set(turns)) <= int(row["blocked_receipts"])
+            and min(turns) >= 1,
+            key,
+        )
+    recovered = manifest["offline_replay"]
+    _require(
+        recovered == ["coding-0420-gemini-1"]
+        and set(recovered) <= rows.keys()
+        and manifest["direct"] + len(recovered) == len(rows),
+        "replay coverage",
+    )
+    for key, row in rows.items():
+        origin = "offline_replay" if key in recovered else "collected"
+        _require(row["origin"] == origin, key)
+    for domain in DOMAINS:
+        statuses = Counter(
+            row["status"] for row in rows.values() if row["domain"] == domain
+        )
+        _require(dict(statuses) == manifest["statuses"][domain], domain)
+
+
+def _verify(rows: dict, jobs: dict, data: Path) -> None:
+    manifest = json.loads((data / "summary.json").read_bytes())
     required = {"summary.json", "index.csv", *(f"{d}.jsonl.gz" for d in DOMAINS)}
+    if data == DATA:
+        origin = json.loads((ROOT / "results/comparison/source.json").read_bytes())
+        _require(
+            manifest["source_archive_sha256"] == origin["sha256"], "source archive"
+        )
+        _require(
+            rows.keys() == jobs.keys() and len(rows) == origin["verified"],
+            "job coverage",
+        )
+    else:
+        required.update(("missing.csv", "jobs.csv"))
+        _check_gemini(rows, jobs, manifest, _table(data / "missing.csv"))
+    checks = (data / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    expected = {line[66:]: line[:64] for line in checks}
     _require(required == expected.keys() and len(expected) == len(checks), "file list")
     for name, checksum in expected.items():
         _require(
-            hashlib.sha256((DATA / name).read_bytes()).hexdigest() == checksum, name
+            hashlib.sha256((data / name).read_bytes()).hexdigest() == checksum, name
         )
     total = Counter()
     for domain in DOMAINS:
         counts = Counter()
-        for number, raw in _read(domain):
+        for number, raw in _read(domain, data):
             record = json.loads(raw)
             key = record["job"]["id"]
             row = rows.pop(key)
@@ -124,7 +178,7 @@ def _verify(rows: dict, jobs: dict) -> None:
                 invalid=int(row["invalid_actions"]),
                 masked=int(row["masked"]),
             )
-            example = DATA / "examples" / f"{key}.json"
+            example = data / "examples" / f"{key}.json"
             if example.exists():
                 _require(json.loads(example.read_bytes()) == record, f"example {key}")
         _require(dict(counts) == manifest["domains"][domain], domain)
@@ -141,6 +195,9 @@ def _verify(rows: dict, jobs: dict) -> None:
 def main() -> None:
     """Verify all records or print one run or one 1-based action and response."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--gemini", action="store_true", help="Read the separate Gemini holdout"
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser(
         "verify", help="Check every file, run, action, response and index entry"
@@ -151,15 +208,22 @@ def main() -> None:
         "--turn", type=int, help="Print the indicated 1-based turn with its feedback"
     )
     args = parser.parse_args()
-    rows = _table(DATA / "index.csv")
-    jobs = _table(ROOT / "results/detail/local_jobs.csv")
+    data = DATA / "gemini" if args.gemini else DATA
+    rows = _table(data / "index.csv")
+    jobs = _table(
+        data / "jobs.csv" if args.gemini else ROOT / "results/detail/local_jobs.csv"
+    )
     if args.command == "verify":
-        _verify(rows, jobs)
+        _verify(rows, jobs, data)
         return
     row = rows.get(args.job_id)
     if row is None:
-        parser.error("Unknown run ID. See trajectories/index.csv.")
-    line = next((raw for n, raw in _read(row["domain"]) if n == int(row["line"])), None)
+        if args.gemini and args.job_id in jobs:
+            parser.error("No complete record. See trajectories/gemini/missing.csv.")
+        parser.error(f"Unknown run ID. See {data.relative_to(ROOT)}/index.csv.")
+    line = next(
+        (raw for n, raw in _read(row["domain"], data) if n == int(row["line"])), None
+    )
     _require(line is not None, args.job_id)
     record = json.loads(line)
     _check_record(record, row, jobs[args.job_id])
