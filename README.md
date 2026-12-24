@@ -4,9 +4,9 @@ A paired comparison of five different support models with five runs of one model
 
 ## Gemini 3.1 Flash-Lite holdout
 
-**[Download 1,451 masked Gemini trajectories](https://github.com/adamscare/autorubric-local-experiments/releases/download/gemini-v1/autorubric-gemini-1451-public.tar.gz)** · [Data guide](trajectories/gemini/README.md) · [Run index](trajectories/gemini/index.csv) · [26 missing IDs](trajectories/gemini/missing.csv)
+**[Download 1,477 masked Gemini trajectories](https://github.com/adamscare/autorubric-local-experiments/releases/download/gemini-v2/autorubric-gemini-1477-public.tar.gz)** · [Data guide](trajectories/gemini/README.md) · [Run index](trajectories/gemini/index.csv) · [26 rerun IDs](trajectories/gemini/summary.json)
 
-A separate API run covered the same 1,477 tasks. The release includes 499 SWE-bench Verified, 165 τ-bench and 787 WebArena trajectories, with 26,411 model turns and 18,570 tool pairs. One record was recovered by replaying saved responses offline. The original local comparisons below are unchanged.
+A separate API run covered the same 1,477 tasks. The release includes 500 SWE-bench Verified, 165 τ-bench and 812 WebArena trajectories, with 26,701 model turns and 18,858 tool pairs. This update adds the 26 missing runs and preserves all 1,451 earlier records, including one recovered by offline replay. The original local comparisons below are unchanged.
 
 ```sh
 python3 -B src/trajectories.py --gemini verify
