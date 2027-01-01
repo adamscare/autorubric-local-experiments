@@ -2,6 +2,17 @@
 
 A paired comparison of five different support models with five runs of one model across 1,477 tasks. This repository includes the collector, prompts, local experiment plan, run ledger, step-by-step trajectories, reports and offline analysis. The six local execution models produced **14,770 verified trajectories**. External model requests were disabled for this local comparison.
 
+## Office experiments
+
+**[Download all 6,330 masked Office trajectories](https://github.com/adamscare/autorubric-local-experiments/releases/download/office-v1/autorubric-office-6330-public.tar.gz)** · [Guide](trajectories/office/README.md) · [Job index](trajectories/office/index.csv) · [Scores by model](trajectories/office/by_model.csv)
+
+The separate Office main study covers 493 Toolathlon-GYM and 140 WTM-Bench tasks. The release contains 294,393 model turns and 130,457 tool calls with their visible responses. The score table includes 6,297 original or matched-state grades. It excludes 16 reference-only replays and 17 unscorable outputs.
+
+~~~sh
+python3 -B src/office.py verify
+python3 -B src/office.py show gym-0001-q35_122b-1 --turn 1
+~~~
+
 ## Gemini 3.1 Flash-Lite holdout
 
 **[Download 1,477 masked Gemini trajectories](https://github.com/adamscare/autorubric-local-experiments/releases/download/gemini-v2/autorubric-gemini-1477-public.tar.gz)** · [Data guide](trajectories/gemini/README.md) · [Run index](trajectories/gemini/index.csv) · [26 rerun IDs](trajectories/gemini/summary.json)

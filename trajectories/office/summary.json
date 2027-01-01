@@ -1,0 +1,86 @@
+{
+  "domains": {
+    "gym": {
+      "episodes": 4930,
+      "grade_source": {
+        "exact_database": 37,
+        "original": 4864,
+        "reconstructed_reference": 16,
+        "unscorable": 13
+      },
+      "invalid_actions": 157215,
+      "models": {
+        "llama4_scout": 493,
+        "q35_122b": 493,
+        "q35_35b": 2465,
+        "q38_27b": 493,
+        "q38_flash_next": 493,
+        "q4_35b": 493
+      },
+      "status": {
+        "claimed": 1478,
+        "finished": 1683,
+        "step_limit": 1769
+      },
+      "steps": 568451,
+      "tasks": 493,
+      "tool_pairs": 123704,
+      "turns": 282602
+    },
+    "wtm": {
+      "episodes": 1400,
+      "grade_source": {
+        "exact_workbook": 6,
+        "original": 1390,
+        "unscorable": 4
+      },
+      "invalid_actions": 4509,
+      "models": {
+        "llama4_scout": 140,
+        "q35_122b": 140,
+        "q35_35b": 700,
+        "q38_27b": 140,
+        "q38_flash_next": 140,
+        "q4_35b": 140
+      },
+      "status": {
+        "finished": 529,
+        "step_limit": 871
+      },
+      "steps": 24453,
+      "tasks": 140,
+      "tool_pairs": 6753,
+      "turns": 11791
+    }
+  },
+  "mode": "masked",
+  "overall": {
+    "episodes": 6330,
+    "grade_source": {
+      "exact_database": 37,
+      "exact_workbook": 6,
+      "original": 6254,
+      "reconstructed_reference": 16,
+      "unscorable": 17
+    },
+    "invalid_actions": 161724,
+    "models": {
+      "llama4_scout": 633,
+      "q35_122b": 633,
+      "q35_35b": 3165,
+      "q38_27b": 633,
+      "q38_flash_next": 633,
+      "q4_35b": 633
+    },
+    "status": {
+      "claimed": 1478,
+      "finished": 2212,
+      "step_limit": 2640
+    },
+    "steps": 592904,
+    "tasks": 633,
+    "tool_pairs": 130457,
+    "turns": 294393
+  },
+  "schema": "autorubric-office-v1"
+}
