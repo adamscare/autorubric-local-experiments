@@ -4,9 +4,9 @@ A paired comparison of five different support models with five runs of one model
 
 ## Office experiments
 
-**[Download all 6,330 masked Office trajectories](https://github.com/adamscare/autorubric-local-experiments/releases/download/office-v1/autorubric-office-6330-public.tar.gz)** · [Guide](trajectories/office/README.md) · [Job index](trajectories/office/index.csv) · [Scores by model](trajectories/office/by_model.csv)
+**[Download all 6,330 masked Office trajectories](https://github.com/adamscare/autorubric-local-experiments/releases/download/office-v1/autorubric-office-6330-public.tar.gz)** · [Guide](trajectories/office/README.md) · [Job index](trajectories/office/index.csv) · [Scores by model](trajectories/office/by_model.csv) · [Task checks](trajectories/office/task_checks.csv)
 
-The separate Office main study covers 493 Toolathlon-GYM and 140 WTM-Bench tasks. The release contains 294,393 model turns and 130,457 tool calls with their visible responses. The score table includes 6,297 original or matched-state grades. It excludes 16 reference-only replays and 17 unscorable outputs.
+The separate Office main study covers 493 Toolathlon-GYM and 140 WTM-Bench tasks. The release contains 294,393 model turns and 130,457 tool calls with their visible responses. The score table includes 6,297 original or matched-state grades. It excludes 16 reference-only replays and 17 unscorable outputs. The initial state varied across runs for 187 GYM tasks. For matched starting states, use the task checks to select 306 GYM and 140 Excel tasks.
 
 ~~~sh
 python3 -B src/office.py verify

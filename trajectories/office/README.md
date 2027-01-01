@@ -1,6 +1,6 @@
 # AutoRubric Office
 
-[Download the masked archive](https://github.com/adamscare/autorubric-local-experiments/releases/download/office-v1/autorubric-office-6330-public.tar.gz) · [Run index](index.csv) · [Model results](by_model.csv) · [Coverage](summary.json) · [Checksums](SHA256SUMS)
+[Download the masked archive](https://github.com/adamscare/autorubric-local-experiments/releases/download/office-v1/autorubric-office-6330-public.tar.gz) · [Run index](index.csv) · [Model results](by_model.csv) · [Task checks](task_checks.csv) · [Coverage](summary.json) · [Checksums](SHA256SUMS)
 
 This independent Office study covers all 6,330 planned main runs. It excludes the 200 pilot episodes and interrupted attempts. Each of the 633 tasks has ten distinct job IDs, with nine support runs and one held-out query.
 
@@ -27,6 +27,12 @@ Find a job in `index.csv`. Open the indicated gzip shard and read its one-based 
 - `calls` gives per-turn seed, finish reason, prompt and completion token counts, elapsed seconds and the number of history pairs dropped. `steps` starts with the user request, then alternates assistant actions with the model-visible tool observations or invalid-action feedback. A final answer can end without a response.
 - `normalized` identifies an assistant tool call re-encoded from its masked structured arguments. `characters` records the source length before masking. Tool observations retain the collector's original visibility limits. Full private observations, raw workbooks, evaluator logs, database contents, machine configuration and credentials are excluded.
 - `finished` records a final answer, `claimed` records an explicit completion signal, and `step_limit` means the run reached the turn cap. None of these states alone establishes task success.
+
+## Comparing runs on the same task
+
+Join [task_checks.csv](task_checks.csv) to the index on `domain` and `task_id`. The source audit found one prompt digest per task. Initial state digests differed across the ten runs for 187 of 493 GYM tasks. The digest covers the initial files and database state. Variations can include background data. For comparisons requiring identical recorded starting states, filter to `initial_state_variants == 1`. This retains 306 GYM tasks and all 140 Excel tasks. The model table uses all eligible grades regardless of this flag.
+
+The audit also found two GYM tasks with a repeated visible execution, 797 runs with every action rejected and one run with an ignored artifact. These runs are retained. The distinct trace counts compare the source step sequences before masking, excluding step IDs. The release contains the audit counts. Source digests and private evidence stay outside the release.
 
 ## Scores and caveats
 
